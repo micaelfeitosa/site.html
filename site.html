@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sistema de Gerenciamento de Água | Dashboard Industrial</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Chart.js CDN para gráficos simples e elegantes -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e2ec 100%);
+            font-family: 'Inter', sans-serif;
+            padding: 2rem 1.2rem;
+            color: #0a2b3e;
+        }
+
+        /* container estilo "linktree" + cards */
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* perfil / cabeçalho */
+        .profile {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .icon-circle {
+            background: linear-gradient(135deg, #0f5b7a, #0a3b4f);
+            width: 80px;
+            height: 80px;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            box-shadow: 0 12px 18px -8px rgba(0,32,64,0.2);
+        }
+
+        .icon-circle i {
+            font-size: 3rem;
+            color: white;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(120deg, #0a4c6e, #1b7c9c);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            color: #2c5a74;
+            font-weight: 500;
+            margin-top: 6px;
+            font-size: 0.9rem;
+            background: rgba(255,255,240,0.6);
+            display: inline-block;
+            padding: 4px 14px;
+            border-radius: 30px;
+            backdrop-filter: blur(2px);
+        }
+
+        .badge {
+            background: #e9f0f5;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #1a5879;
+            margin-top: 12px;
+        }
+
+        /* cards estilo dashboard (linktree blocks) */
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(0px);
+            border-radius: 32px;
+            margin-bottom: 20px;
+            padding: 1.4rem 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05), 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 28px -8px rgba(0, 32, 64, 0.12);
+            background: white;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.2rem;
+            border-bottom: 2px solid #e2edf2;
+            padding-bottom: 0.7rem;
+        }
+
+        .card-header i {
+            font-size: 1.7rem;
+            color: #1a6f8f;
+            background: #e2f0f5;
+            padding: 8px;
+            border-radius: 18px;
+        }
+
+        .card-header h3 {
+            font-weight: 600;
+            font-size: 1.35rem;
+            color: #144e68;
+        }
+
+        /* grid de métricas */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .metric {
+            background: #f8fbfd;
+            padding: 0.9rem;
+            border-radius: 24px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .metric .label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #5f8aa3;
+        }
+
+        .metric .value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #134b66;
+            line-height: 1.2;
+        }
+
+        .metric .unit {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #5588a3;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eef3f7;
+            border-radius: 50px;
+            padding: 8px 16px;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .cagece-active {
+            background: #ffedea;
+            color: #c73e1d;
+            border-left: 4px solid #e65c2e;
+        }
+
+        .cagece-inactive {
+            background: #e3f5ec;
+            color: #1f7840;
+            border-left: 4px solid #2e9c5c;
+        }
+
+        /* gráfico container */
+        .chart-container {
+            margin: 1rem 0 0.5rem;
+            height: 220px;
+            position: relative;
+        }
+
+        canvas {
+            max-height: 200px;
+            width: 100%;
+        }
+
+        .alert-item {
+            display: flex;
+            gap: 12px;
+            background: #fff6e8;
+            border-radius: 20px;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-left: 5px solid #f3b33d;
+        }
+
+        .alert-critical {
+            background: #ffe9e6;
+            border-left-color: #e6392e;
+        }
+
+        .alert-maintenance {
+            background: #eef6fd;
+            border-left-color: #2c7da0;
+        }
+
+        .btn-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #eef2f9;
+            padding: 10px 0;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            color: #155f7e;
+            transition: 0.2s;
+            width: 100%;
+            margin-top: 16px;
+            font-size: 0.9rem;
+        }
+
+        .btn-link i {
+            font-size: 1rem;
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6186a0;
+            margin-top: 28px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(97,134,160,0.2);
+        }
+
+        @media (max-width: 520px) {
+            body {
+                padding: 1.2rem;
+            }
+            .metrics-grid {
+                gap: 0.8rem;
+            }
+            .metric .value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- HEADER estilo linktree + identidade do projeto -->
+    <div class="profile">
+        <div class="icon-circle">
+            <i class="fas fa-water"></i>
+        </div>
+        <h1>Sistema de Gerenciamento<br>de Água</h1>
+        <div class="sub">Indústria 4.0 · IoT · Manutenção Preditiva</div>
+        <div class="badge">
+            <i class="fas fa-microchip"></i> ESP32 + MQTT
+            <i class="fas fa-cloud" style="margin-left: 8px;"></i> Cloud Analytics
+        </div>
+    </div>
+
+    <!-- CARD 1: DASHBOARD EM TEMPO REAL (indicadores) -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-tachometer-alt"></i>
+            <h3>Dashboard Operacional</h3>
+        </div>
+        <div class="metrics-grid">
+            <div class="metric">
+                <div class="label">Vazão Poço</div>
+                <div class="value"><span id="vazaoVal">5.42</span><span class="unit"> m³/h</span></div>
+                <div style="font-size: 12px;">⬇️ limite 6.0 m³/h</div>
+            </div>
+            <div class="metric">
+                <div class="label">Demanda Atual</div>
+                <div class="value"><span id="demandaVal">6.28</span><span class="unit"> m³/h</span></div>
+                <div style="font-size: 12px;">⚠️ pico >5.8 aciona Cagece</div>
+            </div>
+            <div class="metric">
+                <div class="label">Nível Reservatório</div>
+                <div class="value"><span id="nivelVal">47</span><span class="unit"> %</span></div>
+                <div style="font-size: 12px;">mín. 30% | crítico 15%</div>
+            </div>
+            <div class="metric">
+                <div class="label">Corrente Motor</div>
+                <div class="value"><span id="correnteVal">4.12</span><span class="unit"> A</span></div>
+                <div style="font-size: 12px;">eficiência = vazão/corrente</div>
+            </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 6px;">
+            <div id="cageceStatusBox" class="status-badge cagece-inactive">
+                <i class="fas fa-tint-slash"></i> Cagece: INATIVA
+            </div>
+            <div class="status-badge">
+                <i class="fas fa-sync-alt"></i> <span id="lastUpdate">Atualizando...</span>
+            </div>
+        </div>
+        <!-- Botão simbólico (apenas demonstrativo para linktree) -->
+        <a href="#" class="btn-link" id="refreshBtn" style="cursor: pointer;">
+            <i class="fas fa-chart-line"></i> Sincronizar dados agora
+        </a>
+    </div>
+
+    <!-- CARD 2: GRÁFICO IoT (vazão vs demanda) estilo Indústria 4.0 -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-chart-line"></i>
+            <h3>Telemetria | Vazão x Demanda</h3>
+        </div>
+        <div class="chart-container">
+            <canvas id="vazaoDemandaChart" width="400" height="180" style="max-width:100%; height:auto;"></canvas>
+        </div>
+        <div style="font-size: 12px; color: #4a6f88; text-align: center;">
+            <i class="fas fa-chart-simple"></i> Dados simulados compatíveis com lógica do poço (6m³/h) + Cagece
+        </div>
+    </div>
+
+    <!-- CARD 3: INDÚSTRIA 4.0 - Manutenção Preditiva & Alertas inteligentes -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-robot"></i>
+            <h3>Indústria 4.0 · Manutenção Preditiva</h3>
+        </div>
+        <div id="alertContainer">
+            <!-- alertas serão inseridos dinamicamente -->
+            <div class="alert-item">
+                <i class="fas fa-check-circle" style="color:#2e9c5c;"></i>
+                <span>✅ Nenhum alerta crítico no momento.</span>
+            </div>
+        </div>
+        <div class="metric" style="background: #eef2fa; margin-top: 10px;">
+            <div class="label">EFICIÊNCIA DA BOMBA (vazão / corrente)</div>
+            <div class="value"><span id="eficienciaVal">1.31</span> <span class="unit">m³/h·A</span></div>
+            <div style="font-size: 12px;">🔧 se <0.8 → alerta de desgaste | preditiva</div>
+        </div>
+        <a href="#" class="btn-link" id="telegramSimulate" style="background: #e5f3ff;">
+            <i class="fab fa-telegram"></i> Simular notificação Telegram (Alerta)
+        </a>
+    </div>
+
+    <!-- CARD 4: LINK TREE - ACESSOS TÉCNICOS (Documentação / Equipe) -->
+    <div class="card">
+        <div class="card-header">
+            <i class="fas fa-link"></i>
+            <h3>Links do Projeto</h3>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <a href="#" class="btn-link" style="justify-content: flex-start; background: white; border:1px solid #cbdde6;">
+                <i class="fas fa-file-pdf"></i> Documentação completa (PDF)
+            </a>
+            <a href="#" class="btn-link" style="justify-content: flex-start; background: white; border:1px solid #cbdde6;">
+                <i class="fab fa-github"></i> Repositório Firmware ESP32
+            </a>
+            <a href="#" class="btn-link" style="justify-content: flex-start; background: white; border:1px solid #cbdde6;">
+                <i class="fas fa-chalkboard-user"></i> Equipe: Gestor | Software | Hardware | Designer | Suporte
+            </a>
+            <a href="#" class="btn-link" style="justify-content: flex-start; background: white; border:1px solid #cbdde6;">
+                <i class="fas fa-microchip"></i> Dashboard MQTT + InfluxDB (Arquitetura 4.0)
+            </a>
+        </div>
+    </div>
+    <div class="footer-note">
+        <i class="fas fa-industry"></i> Lençol freático 6 m³/h · Acionamento Cagece automático · Cloud & Predição
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // LÓGICA DO DASHBOARD (SIMULAÇÃO DOS DADOS BASEADA NAS REGRAS DO PROJETO)
+    // respeita comportamento: vazão poço (max 6), demanda, nível dinâmico, cagece ativa quando demanda>5.8 ou nível<30
+    // também calcula eficiência e gera alertas (Indústria 4.0 / manutenção preditiva)
+    // --------------------------------------------------------------
+
+    // Variáveis de simulação
+    let vazaoPoco = 5.2;        // m³/h
+    let nivel = 62.0;           // %
+    let correnteMotor = 3.9;    // A
+    let cageceState = false;
+    let demanda = 5.4;
+    
+    // Para gerar oscilações realistas e respeitar lógica
+    let tempoMock = 0;
+
+    // Referencias DOM
+    const vazaoSpan = document.getElementById('vazaoVal');
+    const demandaSpan = document.getElementById('demandaVal');
+    const nivelSpan = document.getElementById('nivelVal');
+    const correnteSpan = document.getElementById('correnteVal');
+    const cageceDiv = document.getElementById('cageceStatusBox');
+    const lastUpdateSpan = document.getElementById('lastUpdate');
+    const eficienciaSpan = document.getElementById('eficienciaVal');
+    const alertContainer = document.getElementById('alertContainer');
+    
+    // Gráfico
+    let ctx = document.getElementById('vazaoDemandaChart').getContext('2d');
+    let timeLabels = [];
+    let vazaoDataHistory = [];
+    let demandaDataHistory = [];
+    let maxDataPoints = 12;
+    
+    // Inicializa gráfico
+    for (let i = 0; i < maxDataPoints; i++) {
+        timeLabels.push(`${i}-min`);
+        vazaoDataHistory.push(5.2);
+        demandaDataHistory.push(5.4);
+    }
+    
+    let chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: timeLabels,
+            datasets: [
+                {
+                    label: 'Vazão Poço (m³/h)',
+                    data: vazaoDataHistory,
+                    borderColor: '#1a6f8f',
+                    backgroundColor: 'rgba(26,111,143,0.05)',
+                    borderWidth: 2.5,
+                    tension: 0.2,
+                    fill: false,
+                    pointRadius: 3,
+                    pointBackgroundColor: '#1a6f8f'
+                },
+                {
+                    label: 'Demanda (m³/h)',
+                    data: demandaDataHistory,
+                    borderColor: '#e65c2e',
+                    backgroundColor: 'rgba(230,92,46,0.05)',
+                    borderWidth: 2.5,
+                    tension: 0.2,
+                    fill: false,
+                    borderDash: [5, 5],
+                    pointRadius: 3,
+                    pointBackgroundColor: '#e65c2e'
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                tooltip: { mode: 'index', intersect: false },
+                legend: { position: 'top' }
+            },
+            scales: {
+                y: { title: { display: true, text: 'm³/h', font: { weight: 'bold' } }, min: 0, max: 8 },
+                x: { title: { display: true, text: 'tempo (últimos minutos)' } }
+            }
+        }
+    });
+    
+    function updateChart(newVazao, newDemanda) {
+        vazaoDataHistory.push(newVazao);
+        demandaDataHistory.push(newDemanda);
+        if (vazaoDataHistory.length > maxDataPoints) vazaoDataHistory.shift();
+        if (demandaDataHistory.length > maxDataPoints) demandaDataHistory.shift();
+        // Atualiza labels fixas (minutos relativos)
+        let newLabels = [];
+        for (let i = 0; i < vazaoDataHistory.length; i++) {
+            newLabels.push(`${i}-min`);
+        }
+        chart.data.labels = newLabels;
+        chart.data.datasets[0].data = [...vazaoDataHistory];
+        chart.data.datasets[1].data = [...demandaDataHistory];
+        chart.update();
+    }
+    
+    // Função que atualiza os valores de acordo com as regras de negócio (lençol + Cagece)
+    function simularStep() {
+        // Simula pequenas variações realistas baseadas na demanda e no controle
+        let variacaoVazao = (Math.random() - 0.5) * 0.3;
+        vazaoPoco += variacaoVazao;
+        if (vazaoPoco > 6.0) vazaoPoco = 6.0 - (Math.random() * 0.2);
+        if (vazaoPoco < 3.8) vazaoPoco = 3.8 + Math.random() * 0.5;
+        
+        // Demanda (flutua entre 4.0 e 7.5) – pode ter picos
+        let variacaoDemanda = (Math.random() - 0.4) * 0.45;
+        demanda += variacaoDemanda;
+        if (demanda > 7.6) demanda = 7.3;
+        if (demanda < 4.2) demanda = 4.2 + Math.random() * 0.5;
+        
+        // LÓGICA CAGECE (conforme projeto: demanda > 5.8 ou nível < 30)
+        let cageceNecessaria = false;
+        if (demanda > 5.8) cageceNecessaria = true;
+        if (nivel < 30.0) cageceNecessaria = true;
+        // Desliga se nivel > 90 e demanda confortável
+        if (nivel > 90 && demanda < 5.0) cageceNecessaria = false;
+        
+        cageceState = cageceNecessaria;
+        
+        // Impacto no nível do reservatório (balanço entre vazão e demanda)
+        let saldo = vazaoPoco - demanda;
+        let variacaoNivel = saldo * 0.35;  // sensibilidade
+        nivel += variacaoNivel;
+        if (nivel > 100) nivel = 100;
+        if (nivel < 5) nivel = 5;
+        
+        // Corrente do motor varia conforme vazão (mais carga = mais corrente)
+        let correnteBase = 2.8 + (vazaoPoco / 6.0) * 2.7;
+        correnteMotor = correnteBase + (Math.random() - 0.5) * 0.25;
+        if (correnteMotor > 6.2) correnteMotor = 6.0;
+        if (correnteMotor < 1.5) correnteMotor = 1.5;
+        
+        // eficiência
+        let eficiencia = (vazaoPoco / correnteMotor).toFixed(2);
+        
+        // Atualiza HTML
+        vazaoSpan.innerText = vazaoPoco.toFixed(2);
+        demandaSpan.innerText = demanda.toFixed(2);
+        nivelSpan.innerText = Math.floor(nivel);
+        correnteSpan.innerText = correnteMotor.toFixed(2);
+        eficienciaSpan.innerText = eficiencia;
+        
+        // Cagece visual
+        if (cageceState) {
+            cageceDiv.innerHTML = `<i class="fas fa-tint"></i> Cagece: ATIVA (suplementar)`;
+            cageceDiv.className = "status-badge cagece-active";
+        } else {
+            cageceDiv.innerHTML = `<i class="fas fa-tint-slash"></i> Cagece: INATIVA (apenas poço)`;
+            cageceDiv.className = "status-badge cagece-inactive";
+        }
+        
+        // Atualizar gráfico com os valores mais recentes
+        updateChart(vazaoPoco, demanda);
+        
+        // ----------------- ALERTAS INDUSTRIA 4.0 (manutenção preditiva + criticos) -----------------
+        let alertasHtml = '';
+        let temAlerta = false;
+        
+        // 1. Nível crítico
+        if (nivel < 15) {
+            alertasHtml += `<div class="alert-item alert-critical"><i class="fas fa-exclamation-triangle"></i><span><strong>NÍVEL CRÍTICO:</strong> Reservatório em ${Math.floor(nivel)}%! Cagece deve estar ativa e verificar consumo.</span></div>`;
+            temAlerta = true;
+        }
+        
+        // 2. Manutenção preditiva (eficiência < 0.8)
+        if (parseFloat(eficiencia) < 0.8 && vazaoPoco > 1.0) {
+            alertasHtml += `<div class="alert-item alert-maintenance"><i class="fas fa-microchip"></i><span><strong>MANUTENÇÃO PREDITIVA:</strong> Baixa eficiência (${eficiencia} m³/h·A). Possível desgaste da bomba ou sobrecarga.</span></div>`;
+            temAlerta = true;
+        }
+        
+        // 3. Cagece ativa por longo período (simulação de tempo: se verdadeiro, exibe alerta de atenção)
+        if (cageceState && (demanda > 6.2 || nivel < 32)) {
+            alertasHtml += `<div class="alert-item"><i class="fas fa-clock"></i><span><strong>ALERTA OPERACIONAL:</strong> Cagece em uso contínuo. Verificar nível do lençol / demanda elevada.</span></div>`;
+            temAlerta = true;
+        }
+        
+        // 4. Demanda muito alta acima de 7.0 m³/h
+        if (demanda > 7.0) {
+            alertasHtml += `<div class="alert-item alert-critical"><i class="fas fa-chart-line"></i><span><strong>SOBRECARGA DE DEMANDA:</strong> Consumo muito elevado (${demanda.toFixed(1)} m³/h). Acionamento completo da Cagece.</span></div>`;
+            temAlerta = true;
+        }
+        
+        if (!temAlerta) {
+            alertasHtml = `<div class="alert-item"><i class="fas fa-check-circle" style="color:#2e9c5c;"></i><span>✅ Nenhum alerta crítico no momento. Operação dentro dos parâmetros.</span></div>`;
+        }
+        alertContainer.innerHTML = alertasHtml;
+        
+        // Timestamp da atualização
+        const now = new Date();
+        lastUpdateSpan.innerText = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+    }
+    
+    // SIMULAÇÃO CÍCLICA (para efeitos de demonstração do dashboard e linktree com dados reativos)
+    let intervalId = setInterval(() => {
+        simularStep();
+    }, 3500);   // a cada 3.5s atualiza métricas, gráfico e alertas
+    
+    // Botão refresh simula atualização manual (força step)
+    document.getElementById('refreshBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        simularStep();
+    });
+    
+    // Simulação de alerta Telegram (apenas demonstrativo)
+    document.getElementById('telegramSimulate').addEventListener('click', (e) => {
+        e.preventDefault();
+        alert("📱 SIMULAÇÃO TELEGRAM: Alerta enviado ao gestor.\n\"🏭 FÁBRICA - ALERTA: Cagece ativa ou eficiência baixa. Verifique dashboard.\" \n(Integração real com bot via API)");
+    });
+    
+    // Inicializar primeira execução
+    simularStep();
+    
+    // Adicionar um tooltip explicativo para linktree nos links estáticos
+    const allLinks = document.querySelectorAll('.btn-link');
+    allLinks.forEach(link => {
+        if (link.id !== 'refreshBtn' && link.id !== 'telegramSimulate') {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                alert("📄 Documentação e repositórios disponíveis no ambiente acadêmico. Esta é uma demonstração interativa do Sistema de Gerenciamento de Água.");
+            });
+        }
+    });
+</script>
+</body>
+</html>
