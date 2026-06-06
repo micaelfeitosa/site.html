@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Sistema de Gerenciamento de Água | VLM Solutions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        /* Profile Section */
+        .profile {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .profile-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: pulse 2s infinite;
+        }
+
+        .profile-icon svg {
+            width: 55px;
+            height: 55px;
+            color: white;
+        }
+
+        .profile h1 {
+            color: white;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .profile p {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.9rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Dashboard Cards */
+        .dashboard {
+            margin-bottom: 25px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .section-title {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 10px;
+        }
+
+        .card-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin: 10px 0;
+        }
+
+        .card-label {
+            color: #666;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-unit {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        /* Status específicos dos cards */
+        .card.cagece .card-value {
+            color: #e74c3c;
+        }
+
+        .card.cagece.off .card-value {
+            color: #27ae60;
+        }
+
+        /* Alertas */
+        .alert-card {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border-radius: 20px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            animation: shake 0.5s ease;
+        }
+
+        .alert-card.show {
+            display: flex;
+        }
+
+        .alert-card svg {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+
+        .alert-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        /* Links (Link Tree Style) */
+        .links {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .link-btn {
+            background: white;
+            border-radius: 50px;
+            padding: 15px 20px;
+            text-decoration: none;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            font-weight: 500;
+        }
+
+        .link-btn:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            background: #f8f9fa;
+        }
+
+        .link-btn svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .link-btn .link-text {
+            flex: 1;
+        }
+
+        .link-btn .badge {
+            background: #e0e0e0;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        /* Botão Telegram específico */
+        .telegram-btn {
+            background: linear-gradient(135deg, #0088cc, #006699);
+            color: white;
+        }
+
+        .telegram-btn:hover {
+            background: linear-gradient(135deg, #0099dd, #0077aa);
+            color: white;
+        }
+
+        .telegram-btn .badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        /* Timestamp */
+        .timestamp {
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.75rem;
+            margin-top: 20px;
+        }
+
+        /* MQTT Connection Status */
+        .mqtt-status {
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            padding: 10px 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-led {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-led.online {
+            background: #2ecc71;
+            box-shadow: 0 0 5px #2ecc71;
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-led.offline {
+            background: #e74c3c;
+        }
+
+        /* Gráfico simplificado */
+        .level-bar {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            height: 8px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .level-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .level-fill.normal {
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+        }
+
+        .level-fill.warning {
+            background: linear-gradient(90deg, #f39c12, #e67e22);
+        }
+
+        .level-fill.critical {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+        }
+
+        /* Chart Container */
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        /* Animações */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* Responsividade */
+        @media (max-width: 480px) {
+            .cards-grid {
+                gap: 10px;
+            }
+            
+            .card {
+                padding: 15px 10px;
+            }
+            
+            .card-value {
+                font-size: 1.5rem;
+            }
+            
+            .profile h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Profile Section -->
+        <div class="profile">
+            <div class="profile-icon">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+            </div>
+            <h1>Sistema de Gerenciamento de Água | VLM Solutions</h1>
+            <p>Monitoramento Inteligente · IoT 4.0</p>
+            <div class="status-badge">
+                <span class="status-led" id="brokerStatusLed"></span>
+                <span id="brokerStatusText">HiveMQ Cloud</span>
+            </div>
+        </div>
+
+        <!-- MQTT Connection Status -->
+        <div class="mqtt-status">
+            <span>📡 Broker MQTT</span>
+            <span>
+                <span class="status-led" id="mqttStatusLed"></span>
+                <span id="mqttStatusText">Desconectado</span>
+            </span>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div class="dashboard">
+            <div class="section-title">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                </svg>
+                <span>Dashboard em Tempo Real</span>
+            </div>
+
+            <!-- Alert Card -->
+            <div class="alert-card" id="alertCard">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L1 21h22L12 2zm0 4l8.5 15h-17L12 6zm1 5v4h-2v-4h2zm0 6v2h-2v-2h2z"/>
+                </svg>
+                <div class="alert-text" id="alertText">Nível crítico do reservatório!</div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-icon">💧</div>
+                    <div class="card-value" id="vazaoValue">0.00</div>
+                    <div class="card-label">Vazão do Poço</div>
+                    <div class="card-unit">m³/h</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📊</div>
+                    <div class="card-value" id="demandaValue">0.00</div>
+                    <div class="card-label">Demanda Instantânea</div>
+                    <div class="card-unit">m³/h</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🏊</div>
+                    <div class="card-value" id="nivelValue">50.0</div>
+                    <div class="card-label">Nível Reservatório</div>
+                    <div class="card-unit">%</div>
+                    <div class="level-bar">
+                        <div class="level-fill" id="nivelFill" style="width: 50%"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">⚡</div>
+                    <div class="card-value" id="correnteValue">0.00</div>
+                    <div class="card-label">Corrente do Motor</div>
+                    <div class="card-unit">A</div>
+                </div>
+            </div>
+
+            <!-- Cagece Status Card Especial -->
+            <div class="card" id="cageceCard" style="margin-bottom: 20px;">
+                <div class="card-icon">🚰</div>
+                <div class="card-value" id="cageceValue">INATIVA</div>
+                <div class="card-label">Cagece (Rede Pública)</div>
+            </div>
+
+            <!-- Gráfico de Tendência Simplificado -->
+            <div class="chart-container">
+                <div class="chart-title">📈 Tendência de Nível (últimos minutos)</div>
+                <canvas id="nivelChart" width="400" height="150" style="width:100%; max-width:400px; height:auto;"></canvas>
+            </div>
+        </div>
+
+        <!-- Links (Link Tree Style) -->
+        <div class="links">
+            <a href="#" class="link-btn" id="forceCageceOn">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <span class="link-text">🔴 Forçar Cagece ON</span>
+                <span class="badge">Comando Remoto</span>
+            </a>
+
+            <a href="#" class="link-btn" id="forceCageceOff">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <span class="link-text">🟢 Forçar Cagece OFF</span>
+                <span class="badge">Comando Remoto</span>
+            </a>
+
+            <a href="#" class="link-btn" id="resetAlert">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <span class="link-text">🔕 Resetar Alertas</span>
+                <span class="badge">Limpar Alarmes</span>
+            </a>
+
+            <a href="#" class="link-btn" id="requestStatus">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <span class="link-text">📊 Solicitar Status</span>
+                <span class="badge">Atualizar</span>
+            </a>
+
+            <a href="#" class="link-btn" id="rebootSystem">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <span class="link-text">🔄 Reiniciar Sistema</span>
+                <span class="badge">ESP32 Reboot</span>
+            </a>
+
+            <!-- 🆕 BOTÃO DO TELEGRAM ADICIONADO -->
+            <a href="#" class="link-btn telegram-btn" id="sendTelegramAlert">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+                <span class="link-text">📨 Enviar Alerta para Telegram</span>
+                <span class="badge">Notificar</span>
+            </a>
+        </div>
+
+        <!-- Informações do Broker -->
+        <div class="mqtt-status" style="margin-top: 10px;">
+            <span>🔒 TLS/SSL Ativo</span>
+            <span>📡 33f3a1d98163...hivemq.cloud</span>
+        </div>
+
+        <div class="timestamp">
+            Última atualização: <span id="lastUpdate">--:--:--</span>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURAÇÕES TELEGRAM ====================
+        // ✅ INSIRA SEU CHAT_ID AQUI (mesmo usado no ESP32)
+        const TELEGRAM_TOKEN = "8815934482:AAGGdyKQoZ9EgnQYo4bTQaNg-EBFstlDciU";
+        const TELEGRAM_CHAT_ID = "@MicaelAbner";  // ← SUBSTITUA PELO SEU ID
+        
+        // ==================== CONFIGURAÇÕES MQTT ====================
+        const mqttBroker = "wss://33f3a1d9816348c2877aae073d31c298.s1.eu.hivemq.cloud:8884/mqtt";
+        const mqttUsername = "Admin";
+        const mqttPassword = "Admin123";
+        
+        // Tópicos
+        const TOPIC_DADOS = "fabrica/agua/dados";
+        const TOPIC_COMANDOS = "fabrica/agua/comandos";
+        const TOPIC_STATUS = "fabrica/agua/status";
+
+        // Variáveis globais
+        let mqttClient = null;
+        let isConnected = false;
+        let chartData = [];
+        let chart = null;
+        let ultimosDados = {};  // Armazena últimos dados recebidos
+
+        // Elementos do DOM
+        const vazaoEl = document.getElementById('vazaoValue');
+        const demandaEl = document.getElementById('demandaValue');
+        const nivelEl = document.getElementById('nivelValue');
+        const correnteEl = document.getElementById('correnteValue');
+        const cageceEl = document.getElementById('cageceValue');
+        const cageceCard = document.getElementById('cageceCard');
+        const alertCard = document.getElementById('alertCard');
+        const alertText = document.getElementById('alertText');
+        const nivelFill = document.getElementById('nivelFill');
+        const mqttStatusLed = document.getElementById('mqttStatusLed');
+        const mqttStatusText = document.getElementById('mqttStatusText');
+        const lastUpdateEl = document.getElementById('lastUpdate');
+
+        // ==================== FUNÇÃO PARA ENVIAR MENSAGEM AO TELEGRAM ====================
+        async function enviarTelegram(mensagem) {
+            if (!TELEGRAM_CHAT_ID || TELEGRAM_CHAT_ID === "SEU_CHAT_ID_AQUI") {
+                console.error("❌ Configure o TELEGRAM_CHAT_ID no código do dashboard!");
+                showNotification('⚠️ Configure o CHAT_ID do Telegram no código!', 'error');
+                return false;
+            }
+
+            const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`;
+            const params = new URLSearchParams({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: mensagem,
+                parse_mode: 'HTML'
+            });
+
+            try {
+                const response = await fetch(`${url}?${params}`);
+                const data = await response.json();
+                
+                if (data.ok) {
+                    console.log("✅ Mensagem enviada ao Telegram");
+                    showNotification('📨 Alerta enviado ao Telegram!', 'success');
+                    return true;
+                } else {
+                    console.error("Erro Telegram:", data);
+                    showNotification('❌ Erro ao enviar para Telegram', 'error');
+                    return false;
+                }
+            } catch (error) {
+                console.error("Erro na requisição:", error);
+                showNotification('❌ Falha na conexão com Telegram', 'error');
+                return false;
+            }
+        }
+
+        // Função para enviar relatório completo
+        async function enviarRelatorioTelegram() {
+            const nivel = document.getElementById('nivelValue').textContent;
+            const vazao = document.getElementById('vazaoValue').textContent;
+            const demanda = document.getElementById('demandaValue').textContent;
+            const corrente = document.getElementById('correnteValue').textContent;
+            const cagece = document.getElementById('cageceValue').textContent;
+            
+            const mensagem = `📊 *RELATÓRIO DO SISTEMA* 📊%0A` +
+                `━━━━━━━━━━━━━━━━━━━━%0A` +
+                `🏭 *Sistema:* Gerenciamento de Água%0A` +
+                `👤 *Operador:* Dashboard Web%0A` +
+                `%0A📈 *DADOS ATUAIS*%0A` +
+                `💧 *Vazão do Poço:* ${vazao} m³/h%0A` +
+                `📊 *Demanda:* ${demanda} m³/h%0A` +
+                `🏊 *Nível:* ${nivel}%%%0A` +
+                `⚡ *Corrente:* ${corrente} A%0A` +
+                `🚰 *Cagece:* ${cagece}%0A` +
+                `%0A⏱️ *Hora:* ${new Date().toLocaleTimeString('pt-br')}%0A` +
+                `━━━━━━━━━━━━━━━━━━━━%0A` +
+                `_Enviado pelo Dashboard VLM Solutions_`;
+            
+            await enviarTelegram(mensagem);
+        }
+
+        // Função para enviar alerta personalizado
+        async function enviarAlertaPersonalizado() {
+            const nivel = parseFloat(document.getElementById('nivelValue').textContent);
+            const vazao = document.getElementById('vazaoValue').textContent;
+            const cagece = document.getElementById('cageceValue').textContent;
+            
+            let alerta = '';
+            if (nivel < 15) {
+                alerta = '🚨🚨🚨 *ALERTA CRÍTICO!* 🚨🚨🚨%0A';
+                alerta += `🏊 *Nível do reservatório em ${nivel}%* - MUITO BAIXO!%0A`;
+                alerta += `🔴 *Ação imediata necessária!*%0A`;
+            } else if (nivel < 30) {
+                alerta = '⚠️ *ALERTA DE NÍVEL BAIXO* ⚠️%0A';
+                alerta += `🏊 *Nível do reservatório em ${nivel}*%%0A`;
+                alerta += `📊 *Monitoramento recomendado*%0A`;
+            } else {
+                alerta = 'ℹ️ *NOTIFICAÇÃO DO SISTEMA* ℹ️%0A';
+                alerta += `🏊 *Nível do reservatório em ${nivel}*%%0A`;
+                alerta += `✅ *Sistema operando normalmente*%0A`;
+            }
+            
+            alerta += `%0A💧 *Vazão:* ${vazao} m³/h%0A`;
+            alerta += `🚰 *Cagece:* ${cagece}%0A`;
+            alerta += `⏱️ *Hora:* ${new Date().toLocaleTimeString('pt-br')}`;
+            
+            await enviarTelegram(alerta);
+        }
+
+        // Inicializar gráfico
+        function initChart() {
+            const canvas = document.getElementById('nivelChart');
+            if (!canvas) return;
+            
+            const ctx = canvas.getContext('2d');
+            chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Nível do Reservatório (%)',
+                        data: [],
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 0,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Nível (%)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Tempo'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Atualizar gráfico com novos dados
+        function updateChart(nivel) {
+            if (!chart) return;
+            
+            const now = new Date();
+            const timeLabel = now.toLocaleTimeString('pt-br', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            
+            chartData.push({ label: timeLabel, nivel: nivel });
+            if (chartData.length > 10) chartData.shift();
+            
+            chart.data.labels = chartData.map(d => d.label);
+            chart.data.datasets[0].data = chartData.map(d => d.nivel);
+            chart.update();
+        }
+
+        // Atualizar Dashboard
+        function updateDashboard(data) {
+            // Armazena dados recebidos
+            ultimosDados = data;
+            
+            // Vazão
+            if (data.vazao_poco !== undefined) {
+                vazaoEl.textContent = data.vazao_poco.toFixed(2);
+            }
+            
+            // Demanda
+            if (data.demanda !== undefined) {
+                demandaEl.textContent = data.demanda.toFixed(2);
+            } else if (data.demanda_instantanea !== undefined) {
+                demandaEl.textContent = data.demanda_instantanea.toFixed(2);
+            }
+            
+            // Nível
+            if (data.nivel_reservatorio !== undefined) {
+                const nivel = data.nivel_reservatorio;
+                nivelEl.textContent = nivel.toFixed(1);
+                nivelFill.style.width = `${nivel}%`;
+                
+                // Atualiza cor da barra de nível
+                nivelFill.className = 'level-fill';
+                if (nivel < 15) {
+                    nivelFill.classList.add('critical');
+                } else if (nivel < 30) {
+                    nivelFill.classList.add('warning');
+                } else {
+                    nivelFill.classList.add('normal');
+                }
+                
+                // Atualiza alerta
+                if (nivel < 15) {
+                    alertCard.classList.add('show');
+                    alertText.textContent = '⚠️ NÍVEL CRÍTICO! Reservatório muito baixo!';
+                } else if (nivel < 30) {
+                    alertCard.classList.add('show');
+                    alertText.textContent = '⚠️ Atenção: Nível baixo do reservatório!';
+                } else {
+                    alertCard.classList.remove('show');
+                }
+                
+                // Atualiza gráfico
+                updateChart(nivel);
+            }
+            
+            // Corrente
+            if (data.corrente_motor !== undefined) {
+                correnteEl.textContent = data.corrente_motor.toFixed(2);
+            }
+            
+            // Cagece
+            if (data.cagece_ativa !== undefined) {
+                if (data.cagece_ativa) {
+                    cageceEl.textContent = 'ATIVA';
+                    cageceEl.style.color = '#e74c3c';
+                    cageceCard.classList.add('cagece');
+                } else {
+                    cageceEl.textContent = 'INATIVA';
+                    cageceEl.style.color = '#27ae60';
+                    cageceCard.classList.remove('cagece');
+                    cageceCard.classList.add('off');
+                }
+            }
+            
+            // Atualiza timestamp
+            const now = new Date();
+            lastUpdateEl.textContent = now.toLocaleTimeString('pt-br');
+        }
+
+        // Publicar comando MQTT
+        function publishCommand(command) {
+            if (!isConnected || !mqttClient) {
+                showNotification('❌ Cliente MQTT não conectado!', 'error');
+                return;
+            }
+            
+            mqttClient.send(TOPIC_COMANDOS, command, 0, false);
+            showNotification(`📨 Comando enviado: ${command}`, 'success');
+        }
+
+        // Notificação simples
+        function showNotification(message, type) {
+            const alertCard = document.getElementById('alertCard');
+            const alertText = document.getElementById('alertText');
+            alertText.textContent = message;
+            alertCard.classList.add('show');
+            setTimeout(() => {
+                const nivel = parseFloat(nivelEl.textContent);
+                if (nivel >= 30) {
+                    alertCard.classList.remove('show');
+                }
+            }, 3000);
+        }
+
+        // Conectar MQTT via WebSocket
+        function connectMQTT() {
+            if (mqttClient && isConnected) return;
+            
+            mqttStatusText.textContent = 'Conectando...';
+            mqttStatusLed.className = 'status-led offline';
+            
+            try {
+                mqttClient = new Paho.MQTT.Client(mqttBroker, "web_dashboard_" + Math.random().toString(36).substr(2, 8));
+                
+                mqttClient.onConnectionLost = onConnectionLost;
+                mqttClient.onMessageArrived = onMessageArrived;
+                
+                const options = {
+                    userName: mqttUsername,
+                    password: mqttPassword,
+                    useSSL: true,
+                    timeout: 3,
+                    onSuccess: onConnect,
+                    onFailure: onFailure
+                };
+                
+                mqttClient.connect(options);
+            } catch (e) {
+                console.error("Erro ao conectar MQTT:", e);
+                mqttStatusText.textContent = 'Erro de conexão';
+                mqttStatusLed.className = 'status-led offline';
+            }
+        }
+        
+        function onConnect() {
+            console.log("Conectado ao HiveMQ Cloud!");
+            isConnected = true;
+            mqttStatusText.textContent = 'Conectado';
+            mqttStatusLed.className = 'status-led online';
+            
+            // Inscrever nos tópicos
+            mqttClient.subscribe(TOPIC_DADOS);
+            mqttClient.subscribe(TOPIC_STATUS);
+            showNotification('✅ Conectado ao broker MQTT!', 'success');
+        }
+        
+        function onFailure(err) {
+            console.error("Falha na conexão MQTT:", err);
+            isConnected = false;
+            mqttStatusText.textContent = 'Desconectado';
+            mqttStatusLed.className = 'status-led offline';
+            setTimeout(connectMQTT, 5000);
+        }
+        
+        function onConnectionLost(response) {
+            console.log("Conexão MQTT perdida:", response);
+            isConnected = false;
+            mqttStatusText.textContent = 'Desconectado';
+            mqttStatusLed.className = 'status-led offline';
+            setTimeout(connectMQTT, 5000);
+        }
+        
+        function onMessageArrived(message) {
+            try {
+                const payload = JSON.parse(message.payloadString);
+                console.log("Dados recebidos:", payload);
+                updateDashboard(payload);
+            } catch (e) {
+                console.error("Erro ao processar mensagem:", e);
+            }
+        }
+
+        // Event Listeners para os botões
+        document.getElementById('forceCageceOn').addEventListener('click', (e) => {
+            e.preventDefault();
+            publishCommand('FORCAR_CAGECE_ON');
+        });
+        
+        document.getElementById('forceCagece
